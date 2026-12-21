@@ -43,3 +43,27 @@ the signing identity and test daemon installation in a temporary home.
 Renovate tracks the stable release asset and its SHA-256 together, refreshes
 the lock weekly and automerges PRs after required CI passes. The packaging
 code is Apache-2.0 licensed. Upstream artifacts retain their own licenses.
+
+## Proton-CachyOS on x86-64 Linux
+
+For the standard build, import `inputs.zariel-packages.nixosModules.proton-cachyos`
+and enable Steam. The module adds the compatibility tool to Steam. To select
+the optimized build on an x86-64-v3 capable CPU, use this configuration instead.
+
+```nix
+programs.steam = {
+  enable = true;
+  extraCompatPackages = [
+    inputs.zariel-packages.packages.x86_64-linux.proton-cachyos-x86_64-v3
+  ];
+};
+```
+
+Restart Steam and select the tool under the game's **Properties → Compatibility**.
+The overlay exports `proton-cachyos` and `proton-cachyos-x86_64-v3`.
+Renovate updates both variants in one PR. Linux CI builds and checks both
+Steam compatibility tool layouts and display names.
+
+Users of [proton-cachy.nix](https://github.com/zariel/proton-cachy.nix)
+can change just the input URL to `github:zariel/nix-packages`. The Linux
+default package and default NixOS module still select the standard build.

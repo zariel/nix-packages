@@ -10,7 +10,11 @@ concurrency:
   cancel-in-progress: true
 jobs:
   test:
-    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -18,5 +22,7 @@ jobs:
       - uses: DeterminateSystems/nix-installer-action@ef8a148080ab6020fd15196c2084a2eea5ff2d25 # v22
       - run: nix fmt -- --check flake.nix pkgs/*/*.nix
       - run: nix flake check --print-build-logs
-      - run: nix build .#codex
-      - run: bash pkgs/codex/check-darwin.sh result
+      - if: runner.os == 'macOS'
+        run: nix build .#codex
+      - if: runner.os == 'macOS'
+        run: bash pkgs/codex/check-darwin.sh result
