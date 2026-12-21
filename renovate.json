@@ -1,0 +1,38 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "timezone": "Europe/London",
+  "nix": { "enabled": true },
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["before 6am on monday"]
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^pkgs\\/codex\\/package\\.nix$/"],
+      "matchStrings": [
+        "version = \"(?<currentValue>[^\"]+)\";[\\s\\S]*?hash = \"sha256:(?<currentDigest>[a-f0-9]{64})\";"
+      ],
+      "depNameTemplate": "openai/codex",
+      "datasourceTemplate": "custom.codex-darwin",
+      "versioningTemplate": "semver"
+    }
+  ],
+  "customDatasources": {
+    "codex-darwin": {
+      "defaultRegistryUrlTemplate": "https://api.github.com/repos/openai/codex/releases/latest",
+      "transformTemplates": [
+        "($tag := tag_name; $date := published_at; $url := html_url; {'sourceUrl':'https://github.com/openai/codex','releases':[assets[name='codex-package-aarch64-apple-darwin.tar.gz' and $contains(digest, /^sha256:[a-f0-9]{64}$/)].{'version':$substringAfter($tag,'rust-v'),'digest':$substringAfter(digest,':'),'releaseTimestamp':$date,'changelogUrl':$url}]})"
+      ]
+    }
+  },
+  "packageRules": [
+    {
+      "matchManagers": ["custom.regex", "nix", "github-actions"],
+      "automerge": true,
+      "automergeType": "pr",
+      "platformAutomerge": false
+    }
+  ]
+}
