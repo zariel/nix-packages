@@ -1,5 +1,5 @@
 {
-  description = "Nix packages maintained by zariel";
+  description = "Nix packages for macOS and Linux";
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
 
   outputs =
